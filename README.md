@@ -167,6 +167,10 @@ clasp push                           # envoie apps-script/ vers le projet
 - **Durée de session, seuils anti-force brute** : objet `CFG` dans `Code.gs`.
 - **Script non lié au Sheet** : ajoutez la propriété `SHEET_ID` et remplacez, dans le manifeste, la portée `spreadsheets.currentonly` par `https://www.googleapis.com/auth/spreadsheets`.
 
+## Mise à jour du site
+
+Après toute modification d'un fichier de `assets/css` ou `assets/js`, lancez `python tools/cache-bust.py` avant le commit : il ajoute un numéro de version aux adresses des fichiers dans `index.html`, pour que les navigateurs ne mélangent pas une nouvelle page avec d'anciens fichiers gardés en cache.
+
 ## Dépannage
 
 | Symptôme | Cause probable |
