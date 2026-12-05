@@ -45,6 +45,10 @@
     [/data|donn[ée]es/i, { photo: 'act-data.jpg' }],
     [/dessin|\barts?\b|peinture|illustr/i, { photo: 'act-dessin.jpg' }]
   ];
+  const DEFAULT_SHOTS = [
+    ['act-robotique.jpg', '', 'Robotique'], ['act-acm.jpg', 'logo-acm.png', 'ACM · ICPC'], ['act-data.jpg', '', 'Data · hackathon'],
+    ['act-ieee.jpg', 'logo-ieee.png', 'IEEE'], ['act-pmi.jpg', 'logo-pmi.png', 'PMI · projet'], ['act-dessin.jpg', '', 'Dessin']
+  ];
   const visualOf = c => { if (!c) return {}; const t = `${c.sigle || ''} ${c.nom || ''}`; const v = VISUALS.find(([re]) => re.test(t)); return v ? v[1] : {}; };
 
   /* -------------------------------------------------------------- Étapes */
@@ -63,15 +67,7 @@
       desc: 'Les jetons d\'accès ouvrent l\'établi selon un rôle. Seule leur empreinte est stockée ; un jeton révoqué coupe les sessions en moins d\'une minute.' }
   ];
 
-  const THUMBS = {
-    tableau: '<rect x="12" y="12" width="14" height="14" rx="3" fill="#fbf0d6"/><rect x="30" y="12" width="14" height="14" rx="3" fill="#fbf0d6"/><rect x="48" y="12" width="14" height="14" rx="3" fill="#e8b54a"/><rect x="12" y="32" width="50" height="5" rx="2.5" fill="#fff" opacity=".7"/><rect x="12" y="41" width="32" height="5" rx="2.5" fill="#e8b54a"/>',
-    clubs: '<circle cx="22" cy="28" r="10" fill="#e8b54a"/><circle cx="44" cy="22" r="8" fill="#fbf0d6"/><circle cx="60" cy="34" r="9" fill="#8483d4"/>',
-    membres: '<rect x="10" y="10" width="62" height="36" rx="6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-dasharray="3 3"/><circle cx="22" cy="24" r="5" fill="#e8b54a"/><circle cx="35" cy="24" r="5" fill="#fbf0d6"/><circle cx="48" cy="24" r="5" fill="#fbf0d6"/><circle cx="61" cy="24" r="5" fill="#fbf0d6"/><circle cx="22" cy="37" r="5" fill="#fbf0d6"/><circle cx="35" cy="37" r="5" fill="#fbf0d6"/>',
-    activites: '<rect x="10" y="12" width="28" height="13" rx="3" fill="#fbf0d6"/><rect x="10" y="12" width="8" height="13" rx="2" fill="#e8b54a"/><rect x="44" y="20" width="28" height="13" rx="3" fill="#fbf0d6"/><rect x="44" y="20" width="8" height="13" rx="2" fill="#8483d4"/><rect x="18" y="32" width="28" height="13" rx="3" fill="#fbf0d6"/><rect x="18" y="32" width="8" height="13" rx="2" fill="#e8b54a"/>',
-    presences: [0, 1, 2, 3, 4].map(i => [0, 1].map(j => `<rect x="${12 + i * 12}" y="${14 + j * 15}" width="9" height="10" rx="2" fill="${(i + j) % 3 ? '#e8b54a' : '#fbf0d6'}"/>`).join('')).join(''),
-    securite: '<circle cx="28" cy="28" r="10" fill="none" stroke="#e8b54a" stroke-width="5"/><path d="M38 28h26M56 28v8M63 28v6" stroke="#e8b54a" stroke-width="5" stroke-linecap="round"/>'
-  };
-  const thumb = k => `<svg viewBox="0 0 82 56" aria-hidden="true"><rect width="82" height="56" fill="#3b3a8f"/><path d="M0 14h82M0 28h82M0 42h82M20 0v56M41 0v56M62 0v56" stroke="#fff" stroke-opacity=".12"/>${THUMBS[k]}</svg>`;
+  const thumb = k => `<img src="assets/img/step-${k}.jpg" alt="" loading="lazy" decoding="async">`;
 
   /* -------------------------------------------------------------- Utilitaires d'interface */
   function toast(msg, isErr) {
@@ -191,6 +187,7 @@
   function render() {
     const view = VIEWS[STEPS[S.step].key]();
     $('#matInner').innerHTML = view.mat;
+    $('#matInner').classList.toggle('enter', false);
     $('#pTools').innerHTML = view.tools || '';
     $('#pTools').hidden = !view.tools;
     $('#pListTitle').textContent = view.listTitle;
@@ -198,10 +195,53 @@
     $('#pList').innerHTML = view.list || `<div class="list-empty">${view.empty || 'Rien à afficher.'}</div>`;
     const search = $('#pTools input[type="search"]');
     if (search) { search.value = S.q; }
+    animateEnter();
+    updateNote();
+  }
+
+  /* Animations d'entrée : objets du tapis en cascade, lignes de la liste, compteurs. */
+  function restartClass(el, cls) { el.classList.toggle(cls, false); void el.offsetWidth; el.classList.toggle(cls, true); }
+  function animateEnter() {
+    const inner = $('#matInner'), list = $('#pList');
+    $$('.obj', inner).forEach((el, i) => el.style.setProperty('--i', Math.min(i, 24)));
+    $$('.day', inner).forEach((el, i) => el.style.setProperty('--i', i));
+    Array.from(list.children).forEach((el, i) => el.style.setProperty('--i', Math.min(i, 16)));
+    restartClass(inner, 'enter');
+    restartClass(list, 'enter');
+    restartClass($('.panel-head'), 'flip');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    $$('.kpi-block b', inner).forEach(b => {
+      const m = b.textContent.match(/^(\d+)(.*)$/);
+      if (!m || +m[1] === 0) return;
+      const end = +m[1], rest = m[2], t0 = performance.now();
+      const tick = now => {
+        const p = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - p, 3);
+        b.textContent = Math.round(end * e) + rest;
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  /* Le post-it de la table affiche la prochaine activité. */
+  function updateNote() {
+    if (!window.ClubLabDesk) return;
+    const next = S.activites.filter(a => inFilter(a.clubId) && a.statut !== 'annulée' && a.statut !== 'terminée' && daysFromToday(a.date) >= 0)
+      .sort((a, b) => (a.date + a.heureDebut).localeCompare(b.date + b.heureDebut))[0];
+    if (next) {
+      const d = daysFromToday(next.date);
+      ClubLabDesk.setNote(d === 0 ? 'Aujourd\'hui !' : `Dans ${d} jour${d > 1 ? 's' : ''}`, `${next.titre} — ${clubName(next.clubId)}`);
+    } else if (!S.clubs.length) {
+      ClubLabDesk.setNote('À faire', 'Créer le premier club à l\'étape Clubs.');
+    } else {
+      ClubLabDesk.setNote('À faire', 'Planifier la prochaine activité.');
+    }
   }
 
   function renderListOnly() {
     const view = VIEWS[STEPS[S.step].key]();
+    $('#matInner').classList.toggle('enter', false);
+    $('#pList').classList.toggle('enter', false);
     $('#matInner').innerHTML = view.mat;
     $('#pCount').textContent = view.count;
     $('#pList').innerHTML = view.list || `<div class="list-empty">${view.empty || 'Rien à afficher.'}</div>`;
@@ -232,11 +272,12 @@
       }).join('');
       const tilt = [-2, 1.5, -1, 2, -1.5, 1];
       const shots = clubs.map(c => ({ c, v: visualOf(c) })).filter(x => x.v.photo);
-      const gallery = shots.length ? `<div class="strip-label"><span class="tag">la vie des clubs</span></div>
-        <div class="gallery">${shots.map((x, i) => `
-          <button class="obj" data-id="${esc(x.c.id)}" data-open="clubs" data-rid="${esc(x.c.id)}">
-            <figure class="photo-card" style="--r:${tilt[i % tilt.length]}deg"><img src="${IMG + x.v.photo}" alt="Activité — ${esc(x.c.sigle)}" loading="lazy">
-              <figcaption>${x.v.logo ? `<img src="${IMG + x.v.logo}" alt="">` : ''}${esc(x.c.sigle)}</figcaption></figure></button>`).join('')}</div>` : '';
+      const card = (photo, logo, label, i) => `<figure class="photo-card" style="--r:${tilt[i % tilt.length]}deg"><img src="${IMG + photo}" alt="Activité — ${esc(label)}" loading="lazy">
+              <figcaption>${logo ? `<img src="${IMG + logo}" alt="">` : ''}${esc(label)}</figcaption></figure>`;
+      const gallery = `<div class="strip-label"><span class="tag">${shots.length ? 'la vie des clubs' : 'des idées d\'activités pour vos clubs'}</span></div>
+        <div class="gallery">${shots.length
+          ? shots.map((x, i) => `<button class="obj" data-id="${esc(x.c.id)}" data-open="clubs" data-rid="${esc(x.c.id)}">${card(x.v.photo, x.v.logo, x.c.sigle, i)}</button>`).join('')
+          : DEFAULT_SHOTS.map((d, i) => `<div class="obj">${card(d[0], d[1], d[2], i)}</div>`).join('')}</div>`;
       const mat = `
         <div class="kpis">
           ${kpi('clubs', clubs.length, 'Clubs', 100, S.club === 'all' ? `${clubs.length} clubs` : clubName(S.club))}
@@ -770,6 +811,7 @@
     });
 
     $('#ruler').innerHTML = '<i></i>'.repeat(41);
+    if (window.ClubLabDesk) ClubLabDesk.mount($('.mat-wrap'));
   }
 
   bind();
