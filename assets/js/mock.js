@@ -185,6 +185,24 @@
       if (p.id === u.tid) err('VALIDATION', 'Vous ne pouvez pas révoquer le jeton de votre propre session.');
       const t = db.tokens.find(k => k.id === p.id); if (t) t.actif = 'non';
       log(u, 'tokens.revocation', p.id); return { id: p.id };
+    },
+    // Assistant simulé : en démo, aucune clé Gemini n'est utilisée.
+    'assistant.chat'(p) {
+      const msgs = Array.isArray(p.messages) ? p.messages : [];
+      const last = msgs[msgs.length - 1] || {};
+      const q = String(last.text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const nImg = (last.images || []).length;
+      const upcoming = db.activites.filter(a => a.date >= iso(new Date()) && a.statut !== 'annulée').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+      const sig = id => (db.clubs.find(c => c.id === id) || {}).sigle || id;
+      let text;
+      if (nImg) text = `J'ai bien reçu **${nImg} image${nImg > 1 ? 's' : ''}**. Avec l'API configurée, Gemini la décrirait et proposerait les champs à saisir (titre, type, date, lieu, noms…).`;
+      else if (/presen|absent|siege/.test(q)) text = '### Marquer les présences\n- Ouvrez l\'étape **5 · Présences**\n- Choisissez l\'activité dans la liste déroulante\n- Cliquez un siège : non inscrit → inscrit → **présent** → absent\n- Ou cochez la case « présent » dans la liste de droite';
+      else if (/cotis|paye/.test(q)) text = 'À l\'étape **3 · Membres**, la case à cocher devant chaque nom indique la **cotisation réglée**. Cochez-la quand le membre a payé.';
+      else if (/club/.test(q) && /cre|ajout|nouveau/.test(q)) text = 'Seul un **administrateur** peut créer un club : étape **2 · Clubs** → bouton **Nouveau club**, puis renseignez sigle, nom, responsable et couleur.';
+      else if (/activ|semaine|prochain|evenement/.test(q)) text = '### Prochaines activités\n' + (upcoming.map(a => `- **${a.titre}** — ${sig(a.clubId)}, le ${a.date} à ${a.heureDebut}`).join('\n') || '- aucune activité planifiée');
+      else if (/jeton|token|acces/.test(q)) text = 'Les jetons se gèrent à l\'étape **6 · Sécurité** (administrateurs) : bouton **Jeton**, choisissez le rôle et le club. Le jeton n\'est affiché **qu\'une seule fois** : transmettez-le par un canal privé.';
+      else text = `Je connais ClubLab : ${db.clubs.length} clubs, ${db.membres.length} membres et ${db.activites.length} activités dans cette démo. Demandez-moi par exemple comment marquer les présences, gérer les cotisations ou quelles sont les prochaines activités.`;
+      return { text: text + '\n\n*Mode démonstration : réponses simulées. Une fois l\'API configurée, c\'est Gemini qui répond.*', model: 'démo' };
     }
   };
   const ADMIN_ONLY = ['journal.list', 'tokens.list', 'tokens.create', 'tokens.revoke'];

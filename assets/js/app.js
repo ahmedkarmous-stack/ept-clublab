@@ -115,6 +115,7 @@
   }
 
   function logout(msg) {
+    if (window.ClubLabAssistant) { ClubLabAssistant.reset(); ClubLabAssistant.close(); }
     API.logout();
     S.user = null;
     $('#menu').hidden = true;
@@ -658,6 +659,7 @@
       out.push({ group: 'Commandes', ico: icon('i-users'), title: 'Ajouter un membre', sub: 'Nouvelle fiche membre', run: () => { go(2); openForm('membres', null); } });
       out.push({ group: 'Commandes', ico: icon('i-plus'), title: 'Planifier une activité', sub: 'Nouvel atelier, formation, compétition…', run: () => { go(3); openForm('activites', null); } });
     }
+    out.push({ group: 'Commandes', ico: `<img src="assets/img/clublab-mark.png" alt="">`, title: 'Assistant ClubLab (IA)', sub: 'Poser une question, analyser une image', keys: 'assistant ia chatbot gemini aide question image', run: () => window.ClubLabAssistant && ClubLabAssistant.open() });
     out.push({ group: 'Commandes', ico: `<img src="${AV ? AV.src(AV.getChoice(S.user)) : ''}" alt="">`, title: 'Changer d\'avatar', sub: 'Choisir une illustration de profil', keys: 'avatar profil photo', run: openAvatars });
     out.push({ group: 'Commandes', ico: icon('i-bolt'), title: 'Rafraîchir les données', sub: 'Recharger depuis le serveur', run: async () => { await boot(); toast('Données à jour.'); } });
     out.push({ group: 'Commandes', ico: icon('i-lock'), title: 'Se déconnecter', sub: 'Fermer la session', run: () => logout('Vous êtes déconnecté.') });
@@ -748,6 +750,10 @@
     // Thème et recherche rapide
     document.addEventListener('click', e => { if (e.target.closest('[data-theme-toggle]')) toggleTheme(); });
     $('#quickBtn').addEventListener('click', cmdkToggle);
+    if (window.ClubLabAssistant) {
+      ClubLabAssistant.init({ api: API, toast, getUser: () => S.user });
+      $('#aiTrigger').addEventListener('click', () => ClubLabAssistant.toggle());
+    }
     $('#whoAv').addEventListener('click', openAvatars);
     $('#avGrid').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if (b) chooseAvatar(b.dataset.av); });
     $('#avatarDlg').addEventListener('click', e => { if (e.target === $('#avatarDlg') || e.target.closest('[data-av-close]')) $('#avatarDlg').close(); });

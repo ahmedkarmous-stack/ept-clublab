@@ -24,15 +24,15 @@
 
   class ApiError extends Error { constructor(code, message) { super(message); this.code = code; } }
 
-  async function call(action, payload = {}) {
+  async function call(action, payload = {}, opts = {}) {
     if (!CFG.API_URL) {
       const res = window.ClubLabMock.handle({ action, payload, session, client });
-      await new Promise(r => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, action === 'assistant.chat' ? 700 : 120));
       if (!res.ok) throw new ApiError(res.error, res.message);
       return res.data;
     }
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), CFG.REQUEST_TIMEOUT_MS || 20000);
+    const timer = setTimeout(() => ctrl.abort(), opts.timeout || CFG.REQUEST_TIMEOUT_MS || 20000);
     let json;
     try {
       const resp = await fetch(CFG.API_URL, {

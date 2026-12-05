@@ -167,6 +167,19 @@ clasp push                           # envoie apps-script/ vers le projet
 - **Durée de session, seuils anti-force brute** : objet `CFG` dans `Code.gs`.
 - **Script non lié au Sheet** : ajoutez la propriété `SHEET_ID` et remplacez, dans le manifeste, la portée `spreadsheets.currentonly` par `https://www.googleapis.com/auth/spreadsheets`.
 
+## Assistant IA (Gemini)
+
+Cliquer sur le logo rotatif (en haut à gauche) ouvre l'assistant : il connaît le fonctionnement de ClubLab, lit un résumé des données (sans e-mail ni téléphone) et analyse les images (affiche, feuille de présence…). On peut joindre, coller ou glisser-déposer jusqu'à 3 images par message.
+
+La clé Gemini **ne doit jamais être mise dans le dépôt** (il est public) : elle reste dans les Propriétés du script Apps Script.
+
+1. Dans l'éditeur Apps Script, remplacez `Code.gs` et `appsscript.json` par les versions du dépôt (le manifeste ajoute l'autorisation `script.external_request`, nécessaire pour appeler Gemini).
+2. Dans le Google Sheet : menu **ClubLab › Configurer l'assistant (clé Gemini)…** et collez la clé (ou *Paramètres du projet › Propriétés du script* : `GEMINI_API_KEY`). Optionnel : `GEMINI_MODEL` pour forcer un modèle (par défaut `gemini-3.5-flash`, avec repli automatique).
+3. Lancez une fonction une fois depuis l'éditeur (par exemple `setup`) pour accepter la nouvelle autorisation.
+4. **Déployer › Gérer les déploiements › modifier › Version : Nouvelle version › Déployer** : l'URL `/exec` ne change pas.
+
+Limites : 30 questions par jeton toutes les 10 minutes, 4 images max par conversation. En mode démonstration, l'assistant donne des réponses simulées sans appeler Gemini.
+
 ## Mise à jour du site
 
 Après toute modification d'un fichier de `assets/css` ou `assets/js`, lancez `python tools/cache-bust.py` avant le commit : il ajoute un numéro de version aux adresses des fichiers dans `index.html`, pour que les navigateurs ne mélangent pas une nouvelle page avec d'anciens fichiers gardés en cache.

@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#ecdcba">
   <script src="assets/js/theme.js?v=c8720f11"></script>
-  <link rel="stylesheet" href="assets/css/style.css?v=2a321a93">
+  <link rel="stylesheet" href="assets/css/style.css?v=93809fae">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 </head>
@@ -39,6 +39,9 @@
     <symbol id="i-crown" viewBox="0 0 24 24"><path fill="currentColor" d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5L3 8Z"/><rect x="5" y="19" width="14" height="2.4" rx="1" fill="currentColor"/><circle cx="12" cy="13.5" r="1.6" fill="#fff"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
     <symbol id="i-pen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4Z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9Z"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m20 11.5-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
     <symbol id="i-logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="#e8b54a" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#e8b54a"/><path stroke="#e8b54a" stroke-width="3" stroke-linecap="round" d="M16 6v4M16 22v4M6 16h4M22 16h4M8.9 8.9l2.8 2.8M20.3 20.3l2.8 2.8M8.9 23.1l2.8-2.8M20.3 11.7l2.8-2.8"/></symbol>
   </svg>
 
@@ -95,7 +98,7 @@
   <!-- ============ Application ============ -->
   <div id="app" hidden>
     <header class="top">
-      <a class="brand" href="#tableau" aria-label="ClubLab, accueil"><span class="brand-mark"><img src="assets/img/clublab-mark.png" alt="" width="52" height="52"></span><span class="brand-name">CLUB<b>LAB</b></span></a>
+      <div class="brand"><button type="button" class="brand-mark ai-trigger" id="aiTrigger" aria-label="Ouvrir l'assistant ClubLab" title="Assistant ClubLab (IA)"><img src="assets/img/clublab-mark.png" alt="" width="52" height="52"><span class="ai-badge" aria-hidden="true">IA</span></button><a class="brand-name" href="#tableau" aria-label="ClubLab, accueil">CLUB<b>LAB</b></a></div>
       <span class="vsep"></span>
       <div class="org"><span class="org-logos"><img class="org-logo" src="assets/img/logo-ept.gif" alt="EPT"><img class="org-logo ucar" src="assets/img/logo-ucar.png" alt="Université de Carthage"></span><div><small>Vie associative</small><span>École Polytechnique de Tunisie</span></div></div>
       <span class="top-spacer"></span>
@@ -163,6 +166,26 @@
     <div class="cmdk-list" id="cmdkList" role="listbox"></div>
     <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span><span><kbd>Entrée</kbd> ouvrir</span><span><kbd>Ctrl</kbd><kbd>K</kbd> ouvrir / fermer</span></div>
   </dialog>
+  <aside id="assistant" class="ai-panel" hidden role="dialog" aria-labelledby="aiTitle">
+    <header class="ai-head">
+      <span class="ai-logo"><img src="assets/img/clublab-mark.png" alt="" width="46" height="46"></span>
+      <div class="ai-head-txt"><h2 class="title" id="aiTitle">Assistant ClubLab</h2><small><span class="ai-dot"></span><span class="ai-status">Gemini · texte et images</span></small></div>
+      <button type="button" class="icon-btn" id="aiClear" aria-label="Nouvelle conversation" title="Nouvelle conversation"><svg width="20" height="20"><use href="#i-trash"/></svg></button>
+      <button type="button" class="icon-btn" id="aiClose" aria-label="Fermer l'assistant"><svg class="x" width="20" height="20"><use href="#i-plus"/></svg></button>
+    </header>
+    <div class="ai-log" id="aiLog" aria-live="polite"></div>
+    <form class="ai-form" id="aiForm" autocomplete="off">
+      <div class="ai-pending" id="aiPending" hidden></div>
+      <div class="ai-row">
+        <button type="button" class="icon-btn" id="aiAttach" aria-label="Joindre une image" title="Joindre une image (ou coller / glisser-déposer)"><svg width="20" height="20"><use href="#i-clip"/></svg></button>
+        <textarea id="aiInput" rows="1" placeholder="Posez votre question…" aria-label="Message pour l'assistant"></textarea>
+        <button type="submit" class="ai-send" id="aiSend" aria-label="Envoyer" disabled><svg width="20" height="20"><use href="#i-send"/></svg></button>
+      </div>
+      <input type="file" id="aiFile" accept="image/*" multiple hidden>
+      <p class="ai-note">L'IA peut se tromper : vérifiez les informations importantes. Ne partagez jamais de jeton.</p>
+    </form>
+    <div class="ai-drop" aria-hidden="true">Déposez l'image ici</div>
+  </aside>
   <dialog id="avatarDlg" aria-labelledby="avTitle">
     <div class="av-head">
       <span class="av-preview"><img id="avPreview" src="assets/img/avatars/principal.png" alt=""></span>
@@ -175,10 +198,11 @@
   <div class="toasts" id="toasts" aria-live="assertive"></div>
 
   <script src="assets/js/config.js?v=bd1956ad"></script>
-  <script src="assets/js/mock.js?v=8c62f6cf"></script>
-  <script src="assets/js/api.js?v=14bdc734"></script>
+  <script src="assets/js/mock.js?v=f23c6d7c"></script>
+  <script src="assets/js/api.js?v=d04d9767"></script>
+  <script src="assets/js/assistant.js?v=5d05d2e5"></script>
   <script src="assets/js/avatars.js?v=51e1149b"></script>
   <script src="assets/js/desk.js?v=793f5b3d"></script>
-  <script src="assets/js/app.js?v=84c14465"></script>
+  <script src="assets/js/app.js?v=d0a2b05d"></script>
 </body>
 </html>
