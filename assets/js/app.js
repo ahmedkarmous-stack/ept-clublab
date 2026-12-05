@@ -35,6 +35,18 @@
   const match = (txt) => !S.q || txt.toLowerCase().includes(S.q.toLowerCase());
   const partsOf = actId => S.participations.filter(p => p.activiteId === actId);
 
+  /* Logos et photos réels associés aux clubs, reconnus par leur sigle ou leur nom. */
+  const IMG = 'assets/img/';
+  const VISUALS = [
+    [/\bacm\b|icpc/i, { logo: 'logo-acm.png', photo: 'act-acm.jpg' }],
+    [/ieee/i, { logo: 'logo-ieee.png', photo: 'act-ieee.jpg' }],
+    [/\bpmi\b|gestion de projet/i, { logo: 'logo-pmi.png', photo: 'act-pmi.jpg' }],
+    [/robo/i, { photo: 'act-robotique.jpg' }],
+    [/data|donn[ée]es/i, { photo: 'act-data.jpg' }],
+    [/dessin|\barts?\b|peinture|illustr/i, { photo: 'act-dessin.jpg' }]
+  ];
+  const visualOf = c => { if (!c) return {}; const t = `${c.sigle || ''} ${c.nom || ''}`; const v = VISUALS.find(([re]) => re.test(t)); return v ? v[1] : {}; };
+
   /* -------------------------------------------------------------- Étapes */
   const STEPS = [
     { key: 'tableau', name: 'Tableau', title: 'Tableau de bord', kicker: 'Vue d\'ensemble',
@@ -144,7 +156,7 @@
     const exp = new Date(u.expire);
     $('#sessionMeta').textContent = `Session valable jusqu'à ${pad(exp.getHours())}:${pad(exp.getMinutes())}` + (API.isDemo ? ' · mode démo' : '');
     const opts = [{ id: 'all', sigle: 'Tous', couleur: '' }].concat(S.clubs);
-    $('#clubSeg').innerHTML = opts.map(c => `<button type="button" data-club="${esc(c.id)}" aria-pressed="${S.club === c.id}">${c.couleur ? `<span class="dot" style="background:${esc(c.couleur)}"></span>` : ''}${esc(c.sigle)}</button>`).join('');
+    $('#clubSeg').innerHTML = opts.map(c => `<button type="button" data-club="${esc(c.id)}" aria-pressed="${S.club === c.id}">${visualOf(c).logo ? `<img class="mini" src="${IMG + visualOf(c).logo}" alt="">` : c.couleur ? `<span class="dot" style="background:${esc(c.couleur)}"></span>` : ''}${esc(c.sigle)}</button>`).join('');
   }
 
   /* -------------------------------------------------------------- Navigation */
@@ -218,6 +230,13 @@
         const pips = upcoming.filter(a => a.date === iso).map(a => `<i class="pip" data-id="${esc(a.id)}" style="background:${esc(clubColor(a.clubId))}" title="${esc(a.titre)}"></i>`).join('');
         return `<div class="day${i === 0 ? ' today' : ''}"><span>${d.toLocaleDateString('fr-FR', { weekday: 'short' }).slice(0, 3)}</span><span class="cell">${pips}</span><span>${d.getDate()}</span></div>`;
       }).join('');
+      const tilt = [-2, 1.5, -1, 2, -1.5, 1];
+      const shots = clubs.map(c => ({ c, v: visualOf(c) })).filter(x => x.v.photo);
+      const gallery = shots.length ? `<div class="strip-label"><span class="tag">la vie des clubs</span></div>
+        <div class="gallery">${shots.map((x, i) => `
+          <button class="obj" data-id="${esc(x.c.id)}" data-open="clubs" data-rid="${esc(x.c.id)}">
+            <figure class="photo-card" style="--r:${tilt[i % tilt.length]}deg"><img src="${IMG + x.v.photo}" alt="Activité — ${esc(x.c.sigle)}" loading="lazy">
+              <figcaption>${x.v.logo ? `<img src="${IMG + x.v.logo}" alt="">` : ''}${esc(x.c.sigle)}</figcaption></figure></button>`).join('')}</div>` : '';
       const mat = `
         <div class="kpis">
           ${kpi('clubs', clubs.length, 'Clubs', 100, S.club === 'all' ? `${clubs.length} clubs` : clubName(S.club))}
@@ -226,7 +245,8 @@
           ${kpi('presences', rate + ' %', 'Assiduité', rate, 'taux de présence')}
         </div>
         <div class="strip-label"><span class="tag">les 14 prochains jours</span></div>
-        <div class="strip">${days}</div>`;
+        <div class="strip">${days}</div>
+        ${gallery}`;
       const list = upcoming.slice(0, 30).map(a => {
         const dd = daysFromToday(a.date), n = partsOf(a.id).length;
         return `<div class="row" data-id="${esc(a.id)}"><span class="qty">${dd === 0 ? 'AUJ.' : 'J-' + dd}</span>
@@ -239,13 +259,14 @@
     clubs() {
       const clubs = S.clubs.filter(c => inFilter(c.id) && match(c.sigle + ' ' + c.nom));
       const nb = id => S.membres.filter(m => m.clubId === id && m.statut === 'actif').length;
-      const mat = clubs.length ? `<div class="club-grid">${clubs.map(c => `
+      const mat = clubs.length ? `<div class="club-grid">${clubs.map(c => { const v = visualOf(c); return `
         <button class="obj" data-id="${esc(c.id)}" data-open="clubs" data-rid="${esc(c.id)}">
-          <span class="club-disc" style="--c:${esc(c.couleur)}">${esc(c.sigle.replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 4))}<small>${nb(c.id)} MEMBRES</small></span>
-          <span class="tag">${esc(c.sigle)}</span></button>`).join('')}</div>` : emptyMat('Aucun club', 'Créez le premier club de l\'école.');
+          <span class="club-disc${v.photo ? ' has-photo' : ''}" style="--c:${esc(c.couleur)}${v.photo ? `;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0)),url('${IMG + v.photo}') center / cover` : ''}">${v.logo ? `<img class="disc-logo" src="${IMG + v.logo}" alt="">` : `<span class="disc-txt">${esc(c.sigle.replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 4))}</span>`}<small>${nb(c.id)} MEMBRES</small></span>
+          <span class="tag">${esc(c.sigle)}</span></button>`; }).join('')}</div>` : emptyMat('Aucun club', 'Créez le premier club de l\'école.');
       const list = clubs.map(c => {
         const na = S.activites.filter(a => a.clubId === c.id).length;
-        return `<div class="row" data-id="${esc(c.id)}"><span class="qty" style="background:${esc(c.couleur)}">${nb(c.id)}×</span>
+        const lg = visualOf(c).logo;
+        return `<div class="row" data-id="${esc(c.id)}">${lg ? `<img class="row-logo" src="${IMG + lg}" alt="">` : ''}<span class="qty" style="background:${esc(c.couleur)}">${nb(c.id)}×</span>
           <button class="row-main" data-open="clubs" data-rid="${esc(c.id)}"><b>${esc(c.sigle)} — ${esc(c.nom)}</b><span>${esc(c.responsable || 'Responsable non renseigné')} · ${na} activité${na > 1 ? 's' : ''}</span></button></div>`;
       }).join('');
       const tools = searchBox('Rechercher un club') + (S.user.role === 'admin' ? addBtn('clubs', 'Nouveau club') : '');
@@ -533,6 +554,93 @@
   }
   const CYCLE = { '': 'inscrit', inscrit: 'présent', 'présent': 'absent', absent: '' };
 
+  /* -------------------------------------------------------------- Thème clair / sombre */
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('clublab.theme', t); } catch (e) { /* stockage indisponible */ }
+    const m = $('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#121027' : '#ecdcba';
+  }
+  const toggleTheme = () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+
+  /* -------------------------------------------------------------- Recherche rapide (Ctrl+K) */
+  const CK = { items: [], sel: 0 };
+  const norm = t => String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  function hlText(text, q) {
+    const t = String(text == null ? '' : text).normalize('NFC');
+    const i = q ? norm(t).indexOf(q) : -1;
+    if (i < 0) return esc(t);
+    return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+  }
+
+  function cmdkSources() {
+    const out = [];
+    S.clubs.forEach(c => {
+      const v = visualOf(c);
+      out.push({ group: 'Clubs', ico: v.logo ? `<img src="${IMG + v.logo}" alt="">` : esc(c.sigle.replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 3)), icoStyle: v.logo ? '' : `background:${esc(c.couleur)};color:#fff`,
+        title: c.sigle, sub: `${c.nom}${c.responsable ? ' · ' + c.responsable : ''}`, run: () => { go(1); openForm('clubs', c); } });
+    });
+    S.membres.forEach(m => out.push({ group: 'Membres', ico: esc(initials(m)), title: `${m.prenom} ${m.nom}`,
+      sub: `${clubName(m.clubId)} · ${m.fonction} · promo ${m.promo || '—'}`, run: () => { go(2); openForm('membres', m); } }));
+    S.activites.slice().sort((a, b) => b.date.localeCompare(a.date)).forEach(a => out.push({ group: 'Activités', ico: icon('i-cal'), icoStyle: `background:${esc(clubColor(a.clubId))};color:#fff`,
+      title: a.titre, sub: `${fmtDay(a.date)} · ${clubName(a.clubId)} · ${a.type}${a.lieu ? ' · ' + a.lieu : ''}`, run: () => { go(3); openForm('activites', a); } }));
+    STEPS.forEach((s, i) => out.push({ group: 'Aller à', ico: icon('i-right'), title: s.title, sub: `Étape ${i + 1} · ${s.kicker}`, run: () => go(i) }));
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    out.push({ group: 'Commandes', ico: icon(isDark ? 'i-sun' : 'i-moon'), title: isDark ? 'Passer en mode clair' : 'Passer en mode sombre', sub: 'Thème de l\'interface', keys: 'theme mode sombre clair dark nuit', run: toggleTheme });
+    if (canCreateIn() && editableClubs().length) {
+      out.push({ group: 'Commandes', ico: icon('i-users'), title: 'Ajouter un membre', sub: 'Nouvelle fiche membre', run: () => { go(2); openForm('membres', null); } });
+      out.push({ group: 'Commandes', ico: icon('i-plus'), title: 'Planifier une activité', sub: 'Nouvel atelier, formation, compétition…', run: () => { go(3); openForm('activites', null); } });
+    }
+    out.push({ group: 'Commandes', ico: icon('i-bolt'), title: 'Rafraîchir les données', sub: 'Recharger depuis le serveur', run: async () => { await boot(); toast('Données à jour.'); } });
+    out.push({ group: 'Commandes', ico: icon('i-lock'), title: 'Se déconnecter', sub: 'Fermer la session', run: () => logout('Vous êtes déconnecté.') });
+    return out;
+  }
+
+  function cmdkRender() {
+    const raw = $('#cmdkInput').value.trim(), q = norm(raw);
+    const all = cmdkSources();
+    const items = q ? all.filter(it => norm(`${it.title} ${it.sub} ${it.keys || ''}`).includes(q)) : all.filter(it => it.group !== 'Membres' && it.group !== 'Activités');
+    const groups = {};
+    items.forEach(it => { (groups[it.group] = groups[it.group] || []).push(it); });
+    CK.items = [];
+    let html = '';
+    Object.keys(groups).forEach(g => {
+      const list = groups[g].sort((a, b) => norm(b.title).startsWith(q) - norm(a.title).startsWith(q)).slice(0, q ? 8 : 10);
+      html += `<div class="cmdk-group">${esc(g)}</div>` + list.map(it => {
+        const i = CK.items.push(it) - 1;
+        return `<button type="button" class="cmdk-item" role="option" id="ck-${i}" data-ck="${i}" aria-selected="false"><span class="cmdk-ico"${it.icoStyle ? ` style="${it.icoStyle}"` : ''}>${it.ico}</span><span><b>${hlText(it.title, q)}</b><small>${hlText(it.sub, q)}</small></span></button>`;
+      }).join('');
+    });
+    $('#cmdkList').innerHTML = html || `<div class="cmdk-empty">Aucun résultat pour « ${esc(raw)} ».</div>`;
+    cmdkSelect(0);
+  }
+
+  function cmdkSelect(i) {
+    if (!CK.items.length) { CK.sel = 0; $('#cmdkInput').removeAttribute('aria-activedescendant'); return; }
+    CK.sel = (i + CK.items.length) % CK.items.length;
+    $$('#cmdkList .cmdk-item').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.ck === CK.sel)));
+    const el = $('#ck-' + CK.sel);
+    if (el) { el.scrollIntoView({ block: 'nearest' }); $('#cmdkInput').setAttribute('aria-activedescendant', el.id); }
+  }
+
+  function cmdkToggle() {
+    const d = $('#cmdk');
+    if (d.open) { d.close(); return; }
+    if (!S.user) return;
+    if ($('#dlg').open) $('#dlg').close();
+    $('#menu').hidden = true;
+    $('#cmdkInput').value = '';
+    cmdkRender();
+    d.showModal();
+    $('#cmdkInput').focus();
+  }
+
+  function cmdkRun(i) {
+    const it = CK.items[i];
+    if (!it) return;
+    $('#cmdk').close();
+    Promise.resolve(it.run()).catch(() => {});
+  }
+
   /* -------------------------------------------------------------- Événements */
   function highlight(id, on) {
     if (!id) return;
@@ -567,8 +675,25 @@
     $('#backBtn').addEventListener('click', () => go(S.step - 1));
     $('#nextBtn').addEventListener('click', () => go(S.step + 1));
     window.addEventListener('hashchange', () => { const i = STEPS.findIndex(s => '#' + s.key === location.hash); if (i >= 0 && i !== S.step && S.user) go(i); });
+    // Thème et recherche rapide
+    document.addEventListener('click', e => { if (e.target.closest('[data-theme-toggle]')) toggleTheme(); });
+    $('#quickBtn').addEventListener('click', cmdkToggle);
+    $('#cmdkInput').addEventListener('input', cmdkRender);
+    $('#cmdkInput').addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); cmdkSelect(CK.sel + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); cmdkSelect(CK.sel - 1); }
+      else if (e.key === 'Enter') { e.preventDefault(); cmdkRun(CK.sel); }
+    });
+    $('#cmdkList').addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if (b) cmdkRun(+b.dataset.ck); });
+    $('#cmdkList').addEventListener('mousemove', e => { const b = e.target.closest('[data-ck]'); if (b && +b.dataset.ck !== CK.sel) cmdkSelect(+b.dataset.ck); });
+    $('#cmdk').addEventListener('click', e => { if (e.target === $('#cmdk')) $('#cmdk').close(); });
     document.addEventListener('keydown', e => {
-      if (!S.user || $('#dlg').open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); cmdkToggle(); return; }
+      if (e.key === '/' && S.user && !$('#cmdk').open && !$('#dlg').open && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); cmdkToggle(); }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (!S.user || $('#dlg').open || $('#cmdk').open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
       if (e.key === 'ArrowRight') go(S.step + 1);
       if (e.key === 'ArrowLeft' && S.step > 0) go(S.step - 1);
     });

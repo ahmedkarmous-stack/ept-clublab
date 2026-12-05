@@ -4,7 +4,7 @@
  * Données fictives, conservées dans le localStorage de ce navigateur uniquement.
  */
 (function () {
-  const KEY = 'clublab.demo.v1';
+  const KEY = 'clublab.demo.v2';
   const pad = n => String(n).padStart(2, '0');
   const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
@@ -31,15 +31,19 @@
     const clubs = [
       { id: 'CLB-ROBO', nom: 'Club de robotique', sigle: 'Robo-C\'EPT', description: 'Robots mobiles, Arduino, ESP32 et compétitions nationales.', couleur: '#3B3A8F', responsable: 'Yasmine Ben Ali', email: 'robo@exemple.tn', creeLe: addDays(-400) },
       { id: 'CLB-DATA', nom: 'Club data science', sigle: 'Data-C\'EPT', description: 'Data science, apprentissage automatique et datathons.', couleur: '#B5832E', responsable: 'Rania Gharbi', email: 'data@exemple.tn', creeLe: addDays(-380) },
-      { id: 'CLB-ENTR', nom: 'Club entrepreneuriat', sigle: 'Entr\'EPT', description: 'Idéation, pitchs et rencontres avec des fondateurs.', couleur: '#7A5C9E', responsable: 'Mehdi Jaziri', email: '', creeLe: addDays(-300) },
-      { id: 'CLB-CULT', nom: 'Club culturel', sigle: 'Cult\'EPT', description: 'Théâtre, musique, ciné-club et soirées de l\'école.', couleur: '#2F7D73', responsable: 'Salma Ayari', email: '', creeLe: addDays(-250) }
+      { id: 'CLB-ACM', nom: 'ACM EPT Student Chapter', sigle: 'ACM EPT', description: 'Programmation compétitive, préparation ICPC et ateliers algorithmiques.', couleur: '#0085CA', responsable: 'Mehdi Jaziri', email: '', creeLe: addDays(-360) },
+      { id: 'CLB-IEEE', nom: 'IEEE EPT Student Branch', sigle: 'IEEE EPT', description: 'Électronique, télécoms, conférences techniques et IEEEXtreme.', couleur: '#00629B', responsable: 'Lina Kammoun', email: '', creeLe: addDays(-340) },
+      { id: 'CLB-PMI', nom: 'PMI EPT Student Club', sigle: 'PMI EPT', description: 'Gestion de projet, méthodes agiles et certifications.', couleur: '#7A5C9E', responsable: 'Skander Ouni', email: '', creeLe: addDays(-300) },
+      { id: 'CLB-DESS', nom: 'Club dessin', sigle: 'Dessin', description: 'Croquis, carnet de voyage, illustration et expositions à l’école.', couleur: '#2F7D73', responsable: 'Salma Ayari', email: '', creeLe: addDays(-250) }
     ];
     const people = [
       ['Yasmine', 'Ben Ali', 'CLB-ROBO', 'Président'], ['Omar', 'Trabelsi', 'CLB-ROBO', 'Trésorier'], ['Aziz', 'Khelifi', 'CLB-ROBO', 'Responsable formation'],
       ['Ines', 'Haddad', 'CLB-ROBO', 'Membre'], ['Firas', 'Mejri', 'CLB-ROBO', 'Membre'], ['Nour', 'Sassi', 'CLB-ROBO', 'Membre'], ['Hamza', 'Bouzid', 'CLB-ROBO', 'Membre'], ['Eya', 'Chaabane', 'CLB-ROBO', 'Membre'],
       ['Rania', 'Gharbi', 'CLB-DATA', 'Président'], ['Karim', 'Mansour', 'CLB-DATA', 'Vice-président'], ['Malek', 'Riahi', 'CLB-DATA', 'Membre'], ['Sarra', 'Hamdi', 'CLB-DATA', 'Membre'], ['Youssef', 'Ferchichi', 'CLB-DATA', 'Membre'], ['Amira', 'Dridi', 'CLB-DATA', 'Responsable communication'],
-      ['Mehdi', 'Jaziri', 'CLB-ENTR', 'Président'], ['Lina', 'Kammoun', 'CLB-ENTR', 'Secrétaire général'], ['Skander', 'Ouni', 'CLB-ENTR', 'Membre'], ['Rim', 'Belhadj', 'CLB-ENTR', 'Membre'],
-      ['Salma', 'Ayari', 'CLB-CULT', 'Président'], ['Adam', 'Zouari', 'CLB-CULT', 'Trésorier'], ['Chiraz', 'Mrad', 'CLB-CULT', 'Membre'], ['Wassim', 'Tlili', 'CLB-CULT', 'Membre']
+      ['Mehdi', 'Jaziri', 'CLB-ACM', 'Président'], ['Rim', 'Belhadj', 'CLB-ACM', 'Responsable formation'], ['Ayoub', 'Saidi', 'CLB-ACM', 'Membre'], ['Meriem', 'Lahmar', 'CLB-ACM', 'Membre'],
+      ['Lina', 'Kammoun', 'CLB-IEEE', 'Président'], ['Bilel', 'Nasri', 'CLB-IEEE', 'Trésorier'], ['Oumayma', 'Jlassi', 'CLB-IEEE', 'Membre'], ['Seif', 'Hammami', 'CLB-IEEE', 'Membre'],
+      ['Skander', 'Ouni', 'CLB-PMI', 'Président'], ['Asma', 'Kefi', 'CLB-PMI', 'Secrétaire général'], ['Moez', 'Gabsi', 'CLB-PMI', 'Membre'],
+      ['Salma', 'Ayari', 'CLB-DESS', 'Président'], ['Adam', 'Zouari', 'CLB-DESS', 'Trésorier'], ['Chiraz', 'Mrad', 'CLB-DESS', 'Membre'], ['Wassim', 'Tlili', 'CLB-DESS', 'Membre']
     ];
     const membres = people.map((p, i) => ({
       id: 'MBR-D' + pad(i + 1), prenom: p[0], nom: p[1], email: `${p[0]}.${p[1]}`.toLowerCase().replace(/[^a-z.]/g, '') + '@exemple.tn',
@@ -53,10 +57,14 @@
       ['CLB-DATA', 'Datathon de rentrée', 'Hackathon', -20, '09:00', '19:00', 'Bibliothèque', 'terminée', 40],
       ['CLB-DATA', 'Formation pandas & visualisation', 'Formation', 5, '14:00', '16:30', 'Salle info 2', 'planifiée', 30],
       ['CLB-DATA', 'Conférence : IA et industrie', 'Conférence', 26, '10:00', '12:00', 'Amphi A', 'planifiée', 120],
-      ['CLB-ENTR', 'Soirée pitch — projets étudiants', 'Conférence', 9, '17:30', '20:00', 'Hall principal', 'planifiée', 60],
-      ['CLB-ENTR', 'Réunion de bureau', 'Réunion', -3, '12:30', '13:30', 'Salle des clubs', 'terminée', 8],
-      ['CLB-CULT', 'Ciné-club du jeudi', 'Sortie', 1, '18:30', '21:00', 'Foyer', 'planifiée', 50],
-      ['CLB-CULT', 'Répétition théâtre', 'Atelier', 12, '16:00', '18:00', 'Salle polyvalente', 'planifiée', 15]
+      ['CLB-ACM', 'Contest d’entraînement ICPC', 'Compétition', 2, '09:00', '14:00', 'Salle info 1', 'planifiée', 45],
+      ['CLB-ACM', 'Atelier graphes et programmation dynamique', 'Formation', -6, '14:00', '17:00', 'Salle info 2', 'terminée', 30],
+      ['CLB-IEEE', 'IEEEXtreme — nuit de programmation', 'Hackathon', 15, '18:00', '23:59', 'Bibliothèque', 'planifiée', 60],
+      ['CLB-IEEE', 'Conférence : antennes 5G', 'Conférence', -9, '10:00', '12:00', 'Amphi A', 'terminée', 100],
+      ['CLB-PMI', 'Atelier Scrum et Kanban', 'Atelier', 9, '14:00', '17:00', 'Salle des clubs', 'planifiée', 25],
+      ['CLB-PMI', 'Réunion de bureau', 'Réunion', -3, '12:30', '13:30', 'Salle des clubs', 'terminée', 8],
+      ['CLB-DESS', 'Croquis en plein air au campus', 'Sortie', 1, '15:00', '17:30', 'Jardin de l’école', 'planifiée', 20],
+      ['CLB-DESS', 'Exposition des carnets', 'Atelier', 12, '16:00', '18:00', 'Hall principal', 'planifiée', 80]
     ];
     const activites = acts.map((a, i) => ({ id: 'ACT-D' + pad(i + 1), clubId: a[0], titre: a[1], type: a[2], date: addDays(a[3]), heureDebut: a[4], heureFin: a[5], lieu: a[6], description: '', statut: a[7], capacite: String(a[8]) }));
     const participations = [];

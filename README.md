@@ -158,6 +158,9 @@ clasp push                           # envoie apps-script/ vers le projet
 ## Personnalisation
 
 - **Couleurs** : variables en tête de `assets/css/style.css` (`--indigo-*`, `--beige-*`, `--sand`).
+- **Mode sombre** : bouton soleil / lune dans l'en-tête (mémorisé par navigateur, suit le thème du système par défaut). Couleurs sombres dans le bloc `:root[data-theme="dark"]`.
+- **Recherche rapide** : <kbd>Ctrl</kbd>+<kbd>K</kbd> (ou <kbd>/</kbd>) ouvre une palette qui cherche dans les clubs, membres, activités, étapes et commandes.
+- **Logos et photos** : dans `assets/img/` (sources et licences dans `assets/img/CREDITS.md`). Un club reçoit automatiquement un logo / une photo si son sigle ou son nom contient `ACM`, `IEEE`, `PMI`, `robo`, `data` ou `dessin` (table `VISUALS` dans `assets/js/app.js`). Remplacez les photos d'illustration par de vraies photos des clubs en gardant les mêmes noms de fichiers.
 - **Fonctions, types d'activité, statuts** : objet `ENUMS` dans `Code.gs`. Le frontend les lit à la connexion ; reproduisez la modification dans `mock.js` pour la démo.
 - **Durée de session, seuils anti-force brute** : objet `CFG` dans `Code.gs`.
 - **Script non lié au Sheet** : ajoutez la propriété `SHEET_ID` et remplacez, dans le manifeste, la portée `spreadsheets.currentonly` par `https://www.googleapis.com/auth/spreadsheets`.
