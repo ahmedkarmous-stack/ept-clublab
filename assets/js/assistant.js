@@ -138,7 +138,10 @@
       st.msgs.push({ role: 'model', text: r.text || '…' });
     } catch (e) {
       if (e.code === 'SESSION') { st.busy = false; close(); toast(e.message, true); return; }
-      st.msgs.push({ role: 'error', text: e.message || 'L\'assistant ne répond pas.' });
+      const text = e.code === 'ACTION'
+        ? 'Le serveur Apps Script n\'a pas encore la version avec l\'assistant (1.1.0). Un administrateur doit mettre à jour Code.gs et appsscript.json, enregistrer la clé Gemini puis publier une nouvelle version du déploiement (voir le README, section « Assistant IA »).'
+        : (e.message || 'L\'assistant ne répond pas.');
+      st.msgs.push({ role: 'error', text });
     } finally {
       st.busy = false; paint();
     }
