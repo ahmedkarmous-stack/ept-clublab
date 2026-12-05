@@ -23,3 +23,5 @@
 Les autocollants de la table (règle, équerre, compas, engrenages, crayon, calculatrice, carte électronique, LED, tasse, badges) sont des dessins SVG originaux du projet (`assets/js/desk.js`).
 
 Ces photos illustrent les types d'activités ; remplacez-les par des photos réelles des clubs de l'EPT dès que possible (mêmes noms de fichiers dans `assets/img/`).
+
+Avatars : `assets/img/avatars/principal.png` provient de la maquette fournie par le projet ; les autres avatars sont des dessins SVG originaux générés par `assets/js/avatars.js`.

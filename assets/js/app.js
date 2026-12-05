@@ -146,9 +146,10 @@
   /* -------------------------------------------------------------- En-tête */
   function paintHeader() {
     const u = S.user;
-    $('#whoAv').textContent = (u.libelle || '?').replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 2).toUpperCase() || '?';
+    paintAvatar();
     $('#whoName').textContent = u.libelle;
     $('#whoRole').textContent = ROLE_LABEL[u.role] + (u.clubId ? ' · ' + clubName(u.clubId) : '');
+    $('#whoRoleIco').setAttribute('href', u.role === 'admin' ? '#i-crown' : u.role === 'bureau' ? '#i-star' : '#i-eye');
     const exp = new Date(u.expire);
     $('#sessionMeta').textContent = `Session valable jusqu'à ${pad(exp.getHours())}:${pad(exp.getMinutes())}` + (API.isDemo ? ' · mode démo' : '');
     const opts = [{ id: 'all', sigle: 'Tous', couleur: '' }].concat(S.clubs);
@@ -595,6 +596,32 @@
   }
   const CYCLE = { '': 'inscrit', inscrit: 'présent', 'présent': 'absent', absent: '' };
 
+  /* -------------------------------------------------------------- Avatars */
+  const AV = window.ClubLabAvatars;
+  function paintAvatar() {
+    if (!AV || !S.user) return;
+    const src = AV.src(AV.getChoice(S.user));
+    $('#whoAvImg').src = src;
+    $('#avPreview').src = src;
+  }
+  function openAvatars() {
+    if (!AV || !S.user) return;
+    const cur = AV.getChoice(S.user);
+    $('#avWho').textContent = S.user.libelle;
+    $('#avGrid').innerHTML = AV.list.map((a, i) => `<button type="button" class="av-item" role="option" data-av="${a.id}" aria-selected="${a.id === cur}" style="--i:${i}"><span class="av-pic"><img src="${AV.src(a.id)}" alt=""></span>${esc(a.label)}</button>`).join('');
+    paintAvatar();
+    $('#menu').hidden = true;
+    $('#avatarDlg').showModal();
+    const sel = $('#avGrid [aria-selected="true"]'); if (sel) sel.focus();
+  }
+  function chooseAvatar(id) {
+    AV.setChoice(S.user, id);
+    $$('#avGrid .av-item').forEach(b => b.setAttribute('aria-selected', String(b.dataset.av === id)));
+    paintAvatar();
+    toast('Avatar mis à jour.');
+    setTimeout(() => { if ($('#avatarDlg').open) $('#avatarDlg').close(); }, 450);
+  }
+
   /* -------------------------------------------------------------- Thème clair / sombre */
   function setTheme(t) {
     document.documentElement.setAttribute('data-theme', t);
@@ -631,6 +658,7 @@
       out.push({ group: 'Commandes', ico: icon('i-users'), title: 'Ajouter un membre', sub: 'Nouvelle fiche membre', run: () => { go(2); openForm('membres', null); } });
       out.push({ group: 'Commandes', ico: icon('i-plus'), title: 'Planifier une activité', sub: 'Nouvel atelier, formation, compétition…', run: () => { go(3); openForm('activites', null); } });
     }
+    out.push({ group: 'Commandes', ico: `<img src="${AV ? AV.src(AV.getChoice(S.user)) : ''}" alt="">`, title: 'Changer d\'avatar', sub: 'Choisir une illustration de profil', keys: 'avatar profil photo', run: openAvatars });
     out.push({ group: 'Commandes', ico: icon('i-bolt'), title: 'Rafraîchir les données', sub: 'Recharger depuis le serveur', run: async () => { await boot(); toast('Données à jour.'); } });
     out.push({ group: 'Commandes', ico: icon('i-lock'), title: 'Se déconnecter', sub: 'Fermer la session', run: () => logout('Vous êtes déconnecté.') });
     return out;
@@ -708,6 +736,7 @@
       if (a.act === 'logout') logout('Vous êtes déconnecté.');
       if (a.act === 'refresh') { await boot(); toast('Données à jour.'); }
       if (a.act === 'security') go(STEPS.findIndex(s => s.key === 'securite'));
+      if (a.act === 'avatar') openAvatars();
     });
 
     $('#stepsTrack').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) go(+b.dataset.step); });
@@ -719,6 +748,9 @@
     // Thème et recherche rapide
     document.addEventListener('click', e => { if (e.target.closest('[data-theme-toggle]')) toggleTheme(); });
     $('#quickBtn').addEventListener('click', cmdkToggle);
+    $('#whoAv').addEventListener('click', openAvatars);
+    $('#avGrid').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if (b) chooseAvatar(b.dataset.av); });
+    $('#avatarDlg').addEventListener('click', e => { if (e.target === $('#avatarDlg') || e.target.closest('[data-av-close]')) $('#avatarDlg').close(); });
     $('#cmdkInput').addEventListener('input', cmdkRender);
     $('#cmdkInput').addEventListener('keydown', e => {
       if (e.key === 'ArrowDown') { e.preventDefault(); cmdkSelect(CK.sel + 1); }
@@ -734,7 +766,7 @@
     });
 
     document.addEventListener('keydown', e => {
-      if (!S.user || $('#dlg').open || $('#cmdk').open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+      if (!S.user || $('#dlg').open || $('#cmdk').open || $('#avatarDlg').open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
       if (e.key === 'ArrowRight') go(S.step + 1);
       if (e.key === 'ArrowLeft' && S.step > 0) go(S.step - 1);
     });
