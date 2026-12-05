@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/img/clublab-logo.png" alt="ClubLab" width="420"></p>
+
 # ClubLab EPT — gestion des clubs de l'École Polytechnique de Tunisie
 
 Site web pour gérer les **clubs**, leurs **membres**, leurs **activités** et les **présences**, avec un accès protégé par **jeton de sécurité**.
