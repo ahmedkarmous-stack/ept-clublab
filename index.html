@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
   <!-- Politique de sécurité du contenu : seuls les scripts du dépôt et l'API Apps Script sont autorisés. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
@@ -12,10 +12,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#ecdcba">
-  <script src="assets/js/theme.js?v=c8720f11"></script>
-  <link rel="stylesheet" href="assets/css/style.css?v=e9b76388">
+  <script src="assets/js/theme.js?v=ca608d8c"></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=8924757e">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ClubLab">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
   <!-- Pictogrammes -->
@@ -42,6 +47,8 @@
     <symbol id="i-send" viewBox="0 0 24 24"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9Z"/></symbol>
     <symbol id="i-clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m20 11.5-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-install" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7v7m-3-3 3 3 3-3"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 18.5h3"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></symbol>
     <symbol id="i-logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="#e8b54a" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#e8b54a"/><path stroke="#e8b54a" stroke-width="3" stroke-linecap="round" d="M16 6v4M16 22v4M6 16h4M22 16h4M8.9 8.9l2.8 2.8M20.3 20.3l2.8 2.8M8.9 23.1l2.8-2.8M20.3 11.7l2.8-2.8"/></symbol>
   </svg>
 
@@ -89,6 +96,7 @@
             <button type="button" data-demo="EPT-DEMO-LECTURE-2026">Lecteur</button>
           </div>
         </div>
+        <button type="button" class="install-card" data-install hidden><span class="install-ico"><svg width="22" height="22"><use href="#i-install"/></svg></span><span><b>Installer l'application</b><small>Sur ordinateur, téléphone ou tablette : ouverture en un clic, plein écran, fonctionne hors ligne.</small></span></button>
         <p class="credits">Photos : Wikimedia Commons (CC BY / CC BY-SA / domaine public) — <a href="assets/img/CREDITS.md" target="_blank" rel="noopener">crédits</a>.</p>
       </form>
     </div>
@@ -112,6 +120,7 @@
           <div class="meta" id="sessionMeta"></div>
           <button data-act="refresh">Rafraîchir les données</button>
           <button data-act="avatar">Changer d'avatar</button>
+          <button data-install hidden><svg width="18" height="18"><use href="#i-install"/></svg> Installer l'application</button>
           <button data-act="security">Sécurité &amp; jetons</button>
           <hr>
           <button data-act="logout" style="color:var(--danger)">Se déconnecter</button>
@@ -194,9 +203,19 @@
     </div>
     <div class="av-grid" id="avGrid" role="listbox" aria-label="Avatars"></div>
   </dialog>
+  <dialog id="installDlg" aria-labelledby="installTitle">
+    <div class="dlg-head"><span class="num install-num"><svg width="26" height="26"><use href="#i-install"/></svg></span><div><div class="kicker">iPhone · iPad</div><h3 class="title" id="installTitle">Installer ClubLab</h3></div></div>
+    <ol class="install-steps">
+      <li>Dans Safari, touchez le bouton <b>Partager</b> <span class="ios-ico"><svg width="18" height="18"><use href="#i-share"/></svg></span> (en bas de l'écran sur iPhone, en haut sur iPad).</li>
+      <li>Faites défiler et choisissez <b>Sur l'écran d'accueil</b>.</li>
+      <li>Touchez <b>Ajouter</b> : l'icône ClubLab apparaît avec vos applications.</li>
+    </ol>
+    <div class="dlg-foot"><span class="grow"></span><button type="button" class="btn btn-sand" data-install-close>Compris</button></div>
+  </dialog>
   <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
   <div class="toasts" id="toasts" aria-live="assertive"></div>
 
+  <script src="assets/js/pwa.js?v=1f047f7c"></script>
   <script src="assets/js/config.js?v=bd1956ad"></script>
   <script src="assets/js/mock.js?v=f23c6d7c"></script>
   <script src="assets/js/api.js?v=d04d9767"></script>
