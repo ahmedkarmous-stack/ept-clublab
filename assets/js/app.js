@@ -56,7 +56,7 @@
     { key: 'tableau', name: 'Tableau', title: 'Tableau de bord', kicker: 'Vue d\'ensemble',
       desc: 'L\'état de la vie associative en un coup d\'œil : clubs, membres actifs, activités des deux prochaines semaines et assiduité. Survolez une ligne pour la retrouver sur le tapis.' },
     { key: 'clubs', name: 'Clubs', title: 'Les clubs', kicker: 'Organisation',
-      desc: 'Chaque club est posé sur l\'établi avec sa couleur. Cliquez sur un disque ou une ligne pour ouvrir sa fiche ; seuls les administrateurs créent ou suppriment un club.' },
+      desc: 'Chaque club est posé sur le bureau avec sa couleur. Cliquez sur un disque ou une ligne pour ouvrir sa fiche ; seuls les administrateurs créent ou suppriment un club.' },
     { key: 'membres', name: 'Membres', title: 'Les membres', kicker: 'Effectifs',
       desc: 'Les membres sont rangés par club, les membres du bureau en doré. Cochez une ligne quand la cotisation de l\'année est réglée.' },
     { key: 'activites', name: 'Activités', title: 'Les activités', kicker: 'Programme',
@@ -64,7 +64,7 @@
     { key: 'presences', name: 'Présences', title: 'Feuille de présence', kicker: 'Suivi',
       desc: 'Choisissez une activité : chaque siège est un membre du club. Cliquez un siège pour passer de inscrit à présent puis absent, ou cochez la liste.' },
     { key: 'securite', name: 'Sécurité', title: 'Sécurité & jetons', kicker: 'Accès',
-      desc: 'Les jetons d\'accès ouvrent l\'établi selon un rôle. Seule leur empreinte est stockée ; un jeton révoqué coupe les sessions en moins d\'une minute.' }
+      desc: 'Les jetons d\'accès ouvrent le bureau selon un rôle. Seule leur empreinte est stockée ; un jeton révoqué coupe les sessions en moins d\'une minute.' }
   ];
 
   const thumb = k => `<img src="assets/img/step-${k}.jpg" alt="" loading="lazy" decoding="async">`;
@@ -142,6 +142,79 @@
       S.tokens = tokens; S.journal = journal;
       if (STEPS[S.step].key === 'securite') render();
     } catch (e) { /* non bloquant */ }
+  }
+
+  /* -------------------------------------------------------------- Export Excel */
+  // Classeur complet (toutes les données accessibles à l'utilisateur), une feuille par table ;
+  // la feuille de l'étape ouverte est sélectionnée à l'ouverture du fichier.
+  function exportExcel() {
+    if (!window.ClubLabXLSX) { toast('Export indisponible : rechargez la page.', true); return; }
+    const u = S.user || {};
+    const memberById = id => S.membres.find(m => m.id === id);
+    const actById = id => S.activites.find(a => a.id === id);
+    const clubFull = id => { const c = clubById(id); return c ? c.sigle : (id || ''); };
+    const num = v => (v === '' || v == null || isNaN(+v)) ? (v || '') : +v;
+    const now = new Date();
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const filterLabel = S.club === 'all' ? 'Tous les clubs' : clubFull(S.club);
+
+    const clubs = {
+      name: 'Clubs',
+      columns: [{ header: 'Sigle', width: 14 }, { header: 'Nom', width: 34 }, { header: 'Responsable', width: 22 }, { header: 'E-mail', width: 28 }, { header: 'Membres', width: 10 }, { header: 'Activités', width: 10 }, { header: 'Couleur', width: 10 }, { header: 'Description', width: 60 }, { header: 'Créé le', width: 12 }, { header: 'ID', width: 16 }],
+      rows: S.clubs.map(c => [c.sigle, c.nom, c.responsable, c.email, S.membres.filter(m => m.clubId === c.id).length, S.activites.filter(a => a.clubId === c.id).length, c.couleur, c.description, c.creeLe, c.id])
+    };
+    const membres = {
+      name: 'Membres',
+      columns: [{ header: 'Prénom', width: 16 }, { header: 'Nom', width: 18 }, { header: 'Club', width: 14 }, { header: 'Fonction', width: 24 }, { header: 'Promo', width: 9 }, { header: 'Statut', width: 10 }, { header: 'Cotisation', width: 11 }, { header: 'E-mail', width: 30 }, { header: 'Téléphone', width: 16 }, { header: 'Adhésion', width: 12 }, { header: 'ID', width: 16 }],
+      rows: S.membres.slice().sort((a, b) => clubFull(a.clubId).localeCompare(clubFull(b.clubId)) || (a.nom || '').localeCompare(b.nom || ''))
+        .map(m => [m.prenom, m.nom, clubFull(m.clubId), m.fonction, num(m.promo), m.statut, m.cotisation, m.email, m.telephone, m.dateAdhesion, m.id])
+    };
+    const activites = {
+      name: 'Activités',
+      columns: [{ header: 'Date', width: 12 }, { header: 'Début', width: 8 }, { header: 'Fin', width: 8 }, { header: 'Titre', width: 36 }, { header: 'Club', width: 14 }, { header: 'Type', width: 13 }, { header: 'Lieu', width: 22 }, { header: 'Statut', width: 12 }, { header: 'Capacité', width: 10 }, { header: 'Inscrits', width: 10 }, { header: 'Présents', width: 10 }, { header: 'Description', width: 60 }, { header: 'ID', width: 16 }],
+      rows: S.activites.slice().sort((a, b) => (a.date + a.heureDebut).localeCompare(b.date + b.heureDebut)).map(a => {
+        const ps = partsOf(a.id);
+        return [a.date, a.heureDebut, a.heureFin, a.titre, clubFull(a.clubId), a.type, a.lieu, a.statut, num(a.capacite), ps.length, ps.filter(p => p.statut === 'présent').length, a.description, a.id];
+      })
+    };
+    const presences = {
+      name: 'Présences',
+      columns: [{ header: 'Date', width: 12 }, { header: 'Activité', width: 36 }, { header: 'Club', width: 14 }, { header: 'Membre', width: 26 }, { header: 'Statut', width: 11 }, { header: 'Mis à jour le', width: 20 }, { header: 'ID', width: 16 }],
+      rows: S.participations.map(p => ({ p, a: actById(p.activiteId) || {}, m: memberById(p.membreId) || {} }))
+        .sort((x, y) => (x.a.date || '').localeCompare(y.a.date || '') || (x.m.nom || '').localeCompare(y.m.nom || ''))
+        .map(({ p, a, m }) => [a.date || '', a.titre || p.activiteId, clubFull(a.clubId), m.prenom ? `${m.prenom} ${m.nom}` : p.membreId, p.statut, p.majLe, p.id])
+    };
+    const sheets = [];
+    const resume = {
+      name: 'Résumé', plain: true,
+      columns: [{ width: 30 }, { width: 44 }],
+      rows: [['ClubLab EPT — export des données'], [], ['Exporté le', now.toLocaleString('fr-FR')], ['Par', `${u.libelle || ''} (${ROLE_LABEL[u.role] || u.role || ''})`],
+        ['Filtre affiché', filterLabel + ' (le fichier contient toutes les données accessibles)'], [],
+        ['Clubs', S.clubs.length], ['Membres', S.membres.length], ['Cotisations réglées', S.membres.filter(m => m.cotisation === 'oui').length],
+        ['Activités', S.activites.length], ['Inscriptions / présences', S.participations.length], [],
+        ['Source', API.isDemo ? 'Mode démonstration (données de ce navigateur)' : 'Google Sheet ClubLab (API Apps Script)']],
+      styles: { 0: 2, 2: 3, 3: 3, 4: 3, 12: 3 }
+    };
+    sheets.push(resume, clubs, membres, activites, presences);
+    if (u.role === 'admin') {
+      sheets.push({
+        name: 'Jetons',
+        columns: [{ header: 'Libellé', width: 28 }, { header: 'Rôle', width: 10 }, { header: 'Club', width: 14 }, { header: 'Actif', width: 8 }, { header: 'Expire le', width: 12 }, { header: 'Créé le', width: 20 }, { header: 'Dernier usage', width: 20 }, { header: 'ID', width: 16 }],
+        rows: S.tokens.map(t => [t.libelle, t.role, t.clubId ? clubFull(t.clubId) : '', t.actif, t.expireLe, t.creeLe, t.dernierUsage, t.id])
+      });
+      sheets.push({
+        name: 'Journal',
+        columns: [{ header: 'Horodatage', width: 22 }, { header: 'Utilisateur', width: 24 }, { header: 'Rôle', width: 10 }, { header: 'Action', width: 22 }, { header: 'Cible', width: 18 }, { header: 'Détails', width: 50 }],
+        rows: S.journal.map(j => [j.horodatage, j.utilisateur, j.role, j.action, j.cible, j.details])
+      });
+    }
+    const byStep = { tableau: 'Résumé', clubs: 'Clubs', membres: 'Membres', activites: 'Activités', presences: 'Présences', securite: u.role === 'admin' ? 'Jetons' : 'Résumé' };
+    const active = Math.max(0, sheets.findIndex(s => s.name === byStep[STEPS[S.step].key]));
+    const file = `ClubLab-EPT_${STEPS[S.step].key}_${stamp}.xlsx`;
+    try {
+      ClubLabXLSX.download(file, sheets, { active, title: 'ClubLab EPT — export', creator: u.libelle || 'ClubLab' });
+      toast(`Fichier Excel téléchargé : ${file}`);
+    } catch (e) { toast('Export impossible : ' + (e.message || e), true); }
   }
 
   /* -------------------------------------------------------------- En-tête */
@@ -435,7 +508,7 @@
       fields: () => [
         ['sigle', 'Sigle', 'text', { req: 1, max: 24 }], ['nom', 'Nom complet', 'text', { req: 1, max: 80 }],
         ['responsable', 'Responsable', 'text', { max: 80 }], ['email', 'E-mail du club', 'email'],
-        ['couleur', 'Couleur sur l\'établi', 'color'], ['description', 'Description', 'textarea', { full: 1, max: 600 }]
+        ['couleur', 'Couleur sur le bureau', 'color'], ['description', 'Description', 'textarea', { full: 1, max: 600 }]
       ]
     },
     membres: {
@@ -550,7 +623,7 @@
       const rec = await run(kind + '.save', payload);
       upsertLocal(kind, rec);
       $('#dlg').close();
-      toast(id ? 'Modifications enregistrées.' : 'Ajouté à l\'établi.');
+      toast(id ? 'Modifications enregistrées.' : 'Ajouté au bureau.');
       if (kind === 'clubs') paintHeader();
       render();
       if (S.user.role === 'admin') loadAdmin();
@@ -661,6 +734,7 @@
     }
     out.push({ group: 'Commandes', ico: `<img src="assets/img/clublab-mark.png" alt="">`, title: 'Assistant ClubLab (IA)', sub: 'Poser une question, analyser une image', keys: 'assistant ia chatbot gemini aide question image', run: () => window.ClubLabAssistant && ClubLabAssistant.open() });
     out.push({ group: 'Commandes', ico: `<img src="${AV ? AV.src(AV.getChoice(S.user)) : ''}" alt="">`, title: 'Changer d\'avatar', sub: 'Choisir une illustration de profil', keys: 'avatar profil photo', run: openAvatars });
+    out.push({ group: 'Commandes', ico: icon('i-excel'), title: 'Exporter en Excel', sub: 'Télécharger toutes les données (.xlsx)', keys: 'export excel xlsx telecharger fichier tableur', run: exportExcel });
     out.push({ group: 'Commandes', ico: icon('i-bolt'), title: 'Rafraîchir les données', sub: 'Recharger depuis le serveur', run: async () => { await boot(); toast('Données à jour.'); } });
     out.push({ group: 'Commandes', ico: icon('i-lock'), title: 'Se déconnecter', sub: 'Fermer la session', run: () => logout('Vous êtes déconnecté.') });
     return out;
@@ -745,6 +819,7 @@
     $('#stepsPrev').addEventListener('click', () => $('#stepsTrack').scrollBy({ left: -240, behavior: 'smooth' }));
     $('#stepsNext').addEventListener('click', () => $('#stepsTrack').scrollBy({ left: 240, behavior: 'smooth' }));
     $('#backBtn').addEventListener('click', () => go(S.step - 1));
+    $('#exportBtn').addEventListener('click', exportExcel);
     $('#nextBtn').addEventListener('click', () => go(S.step + 1));
     window.addEventListener('hashchange', () => { const i = STEPS.findIndex(s => '#' + s.key === location.hash); if (i >= 0 && i !== S.step && S.user) go(i); });
     // Thème et recherche rapide

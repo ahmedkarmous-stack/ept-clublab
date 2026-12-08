@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#ecdcba">
   <script src="assets/js/theme.js?v=ca608d8c"></script>
-  <link rel="stylesheet" href="assets/css/style.css?v=1521dcf6">
+  <link rel="stylesheet" href="assets/css/style.css?v=12a5b0e4">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -48,6 +48,7 @@
     <symbol id="i-send" viewBox="0 0 24 24"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9Z"/></symbol>
     <symbol id="i-clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m20 11.5-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-excel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m8 8 4 5m0-5-4 5"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 11v6m-2.5-2.5L16 17l2.5-2.5"/></symbol>
     <symbol id="i-install" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 7v7m-3-3 3 3 3-3"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 18.5h3"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></symbol>
     <symbol id="i-logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="#e8b54a" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#e8b54a"/><path stroke="#e8b54a" stroke-width="3" stroke-linecap="round" d="M16 6v4M16 22v4M6 16h4M22 16h4M8.9 8.9l2.8 2.8M20.3 20.3l2.8 2.8M8.9 23.1l2.8-2.8M20.3 11.7l2.8-2.8"/></symbol>
@@ -79,7 +80,7 @@
         <div class="brand"><span class="brand-mark"><img src="assets/img/clublab-mark.png" alt="" width="52" height="52"></span><span class="brand-name">CLUB<b>LAB</b></span></div>
         <div class="login-logos"><img src="assets/img/logo-ept.gif" alt="EPT"><img src="assets/img/logo-ucar.png" alt="Université de Carthage"></div>
         <div class="kicker">École Polytechnique de Tunisie · Université de Carthage</div>
-        <h1 class="title">Accès à l'établi</h1>
+        <h1 class="title">Accès au bureau</h1>
         <p>Saisissez le jeton d'accès remis par l'administration ou le bureau de votre club. Il n'est jamais stocké en clair, ni ici ni dans le Google Sheet.</p>
         <label class="kicker" for="tokenInput">Jeton de sécurité</label>
         <div class="pw">
@@ -87,7 +88,7 @@
           <button type="button" class="icon-btn" id="togglePw" aria-label="Afficher le jeton"><svg><use href="#i-eye"/></svg></button>
         </div>
         <div class="login-err" id="loginErr" role="alert"></div>
-        <button class="btn btn-sand" id="loginBtn" type="submit"><svg><use href="#i-lock"/></svg> Entrer dans l'établi</button>
+        <button class="btn btn-sand" id="loginBtn" type="submit"><svg><use href="#i-lock"/></svg> Entrer dans le bureau</button>
         <div class="sec-list"><span>8 h de session</span><span>Révocable à tout moment</span><span>5 essais max</span></div>
         <div class="demo-box" id="demoBox" hidden>
           <b>Mode démonstration</b> — aucune API configurée, les données restent dans ce navigateur. Jetons d'essai :
@@ -133,7 +134,7 @@
       <section class="bench card" aria-labelledby="benchTitle">
         <div class="bench-head">
           <span class="bench-ico"><svg width="20" height="20"><use href="#i-wrench"/></svg></span>
-          <div><h1 class="title" id="benchTitle">Établi</h1><p id="benchSub">Étape 1 · Tableau de bord</p></div>
+          <div><h1 class="title" id="benchTitle">Bureau</h1><p id="benchSub">Étape 1 · Tableau de bord</p></div>
           <div class="bench-tools">
             <div class="grp">
               <button class="icon-btn" id="zoomIn" aria-label="Zoomer"><svg><use href="#i-plus"/></svg></button>
@@ -150,7 +151,8 @@
       <aside class="panel card" aria-live="polite">
         <div class="panel-head">
           <span class="num" id="pNum">01</span>
-          <div><div class="kicker" id="pKicker">Vue d'ensemble · Étape 1 sur 6</div><h2 class="title" id="pTitle">Tableau de bord</h2></div>
+          <div class="panel-head-txt"><div class="kicker" id="pKicker">Vue d'ensemble · Étape 1 sur 6</div><h2 class="title" id="pTitle">Tableau de bord</h2></div>
+          <button type="button" class="export-btn" id="exportBtn" title="Télécharger toutes les données au format Excel (.xlsx)"><svg width="20" height="20" aria-hidden="true"><use href="#i-excel"/></svg><span>Exporter</span></button>
         </div>
         <p class="panel-desc" id="pDesc"></p>
         <div class="panel-tools" id="pTools"></div>
@@ -222,8 +224,9 @@
   <script src="assets/js/api.js?v=d04d9767"></script>
   <script src="assets/js/assistant.js?v=205999b2"></script>
   <script src="assets/js/avatars.js?v=51e1149b"></script>
-  <script src="assets/js/desk.js?v=4981fa6a"></script>
+  <script src="assets/js/desk.js?v=86f81890"></script>
   <script src="assets/js/sky.js?v=9f77b666"></script>
-  <script src="assets/js/app.js?v=d0a2b05d"></script>
+  <script src="assets/js/xlsx.js?v=cb22f54a"></script>
+  <script src="assets/js/app.js?v=e8279451"></script>
 </body>
 </html>

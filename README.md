@@ -8,7 +8,7 @@ Site web pour gérer les **clubs**, leurs **membres**, leurs **activités** et l
 - **Backend** : **Google Apps Script** déployé en application Web (API JSON).
 - **Base de données** : un **Google Sheet** (une feuille par table).
 
-Le design reprend l'idée d'un établi de FabLab : un tapis de découpe **indigo** où l'on « pose » clubs, membres et activités, sur un fond **beige** quadrillé, avec une navigation par étapes en bas et un panneau de liste à droite.
+Le design reprend l'idée d'un bureau d'atelier (FabLab) : un tapis de découpe **indigo** où l'on « pose » clubs, membres et activités, sur un fond **beige** quadrillé, avec une navigation par étapes en bas et un panneau de liste à droite.
 
 ```
  Navigateur (GitHub Pages)                Google Apps Script                 Google Sheet
@@ -16,7 +16,7 @@ Le design reprend l'idée d'un établi de FabLab : un tapis de découpe **indigo
  │ index.html + assets/     │ ──────────► │ doPost → route_()        │ ────► │ Clubs         │
  │  · saisie du jeton       │ text/plain  │  · vérif. session HMAC   │       │ Membres       │
  │  · session (sessionStor.)│ ◄────────── │  · contrôle des rôles    │ ◄──── │ Activites     │
- │  · établi + panneau      │    JSON     │  · validation + verrou   │       │ Participations│
+ │  · bureau + panneau      │    JSON     │  · validation + verrou   │       │ Participations│
  └──────────────────────────┘             │  · journal d'audit       │       │ Tokens (hash) │
                                           └──────────────────────────┘       │ Journal       │
                                            Propriétés du script :            └───────────────┘
@@ -34,7 +34,7 @@ ept-clublab/
 │       ├── config.js        ← URL de l'API à renseigner
 │       ├── api.js           Client de l'API (session, erreurs, délai)
 │       ├── mock.js          Backend simulé pour le mode démo
-│       └── app.js           Interface : étapes, établi, formulaires
+│       └── app.js           Interface : étapes, bureau, formulaires
 ├── apps-script/
 │   ├── Code.gs              API, sécurité, accès au Sheet, menu d'installation
 │   └── appsscript.json      Manifeste (fuseau Africa/Tunis, application Web)

@@ -1,5 +1,5 @@
 /**
- * La table de l'établi : autocollants de matériel d'ingénieur posés autour du tapis.
+ * La table du bureau : autocollants de matériel d'ingénieur posés autour du tapis.
  * Purement décoratif (aria-hidden). Chaque autocollant flotte, réagit à la souris
  * (parallaxe) et fait un petit « boing » au clic.
  */
@@ -63,7 +63,7 @@
   function stickerHtml(s, i) {
     const pos = [s.l ? `left:${s.l}` : '', s.r0 ? `right:${s.r0}` : '', s.t ? `top:${s.t}` : '', s.b ? `bottom:${s.b}` : ''].filter(Boolean).join(';');
     const inner = s.k === 'note'
-      ? `<div class="postit"><span class="tape"></span><b id="deskNoteTitle">Bienvenue !</b><span id="deskNoteText">Posez vos clubs sur l'établi.</span></div>`
+      ? `<div class="postit"><span class="tape"></span><b id="deskNoteTitle">Bienvenue !</b><span id="deskNoteText">Posez vos clubs sur le bureau.</span></div>`
       : SVG[s.k];
     return `<div class="sticker s-${s.k}"${s.sm ? ' data-sm' : ''} style="${pos};--w:${s.w}px;--rot:${s.r}deg;--d:${s.d};--i:${i}"><div class="sticker-in">${inner}</div></div>`;
   }
