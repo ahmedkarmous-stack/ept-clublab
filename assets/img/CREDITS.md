@@ -25,3 +25,17 @@ Les autocollants de la table (règle, équerre, compas, engrenages, crayon, calc
 Ces photos illustrent les types d'activités ; remplacez-les par des photos réelles des clubs de l'EPT dès que possible (mêmes noms de fichiers dans `assets/img/`).
 
 Avatars : `assets/img/avatars/principal.png` provient de la maquette fournie par le projet ; les autres avatars sont des dessins SVG originaux générés par `assets/js/avatars.js`.
+
+## Astres du ciel animé (`assets/img/astro/`)
+
+Photos réelles transformées en illustrations « cartoon » (aplats, contour, ombre, reflet) par `tools/astro-cartoon.py`. Ce sont des œuvres dérivées ; les licences d'origine s'appliquent.
+
+| Fichier | Source | Licence |
+|---|---|---|
+| saturn.png | [Commons — Saturn from Cassini Orbiter (2004-10-06).jpg](https://commons.wikimedia.org/wiki/File:Saturn_from_Cassini_Orbiter_(2004-10-06).jpg), NASA/JPL (couleurs des bandes et des anneaux) | Domaine public |
+| earth.png | [Commons — The Earth seen from Apollo 17.jpg](https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg), NASA/équipage d'Apollo 17 | Domaine public |
+| moon.png | [Commons — FullMoon2010.jpg](https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg), Gregory H. Revera | CC BY-SA 3.0 |
+| sun.png | [Commons — The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg](https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg), NASA/SDO (AIA) | Domaine public |
+| jupiter.png | [Commons — Jupiter and its shrunken Great Red Spot.jpg](https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg), NASA, ESA, A. Simon (GSFC) | Domaine public |
+| mars.png | [Commons — Mars Valles Marineris.jpeg](https://commons.wikimedia.org/wiki/File:Mars_Valles_Marineris.jpeg), NASA/USGS | Domaine public |
+| neptune.png | [Commons — Neptune Full.jpg](https://commons.wikimedia.org/wiki/File:Neptune_Full.jpg), NASA | Domaine public |

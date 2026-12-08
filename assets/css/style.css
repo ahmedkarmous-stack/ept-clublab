@@ -607,29 +607,25 @@ dialog::backdrop { background: rgba(23, 21, 74, .45); backdrop-filter: blur(2px)
     radial-gradient(30vw 24vh at 70% 10%, rgba(232, 181, 74, .07), transparent 70%);
 }
 .astro { position: absolute; will-change: transform; animation: astro-float var(--dur, 18s) ease-in-out infinite; animation-delay: var(--del, 0s); }
-.astro svg { display: block; width: 100%; height: auto; overflow: visible; }
-.astro .ring { stroke: #1f1c5c; }
-.astro .ring2 { stroke: #e8b54a; }
-.astro .orbit { stroke: rgba(31, 28, 92, .35); }
-.astro .sat { fill: #e8b54a; stroke: #1f1c5c; stroke-width: 2; }
-.astro .halo { opacity: 0; }
-.astro { filter: drop-shadow(0 10px 14px rgba(90, 60, 20, .22)); opacity: .92; }
-:root[data-theme="dark"] .astro { filter: drop-shadow(0 0 18px rgba(255, 220, 150, .22)); opacity: 1; }
-:root[data-theme="dark"] .astro .ring { stroke: #f4dca0; }
-:root[data-theme="dark"] .astro .ring2 { stroke: #8483d4; }
-:root[data-theme="dark"] .astro .orbit { stroke: rgba(244, 220, 160, .35); }
-:root[data-theme="dark"] .astro .sat { fill: #fff3cf; stroke: #8483d4; }
-:root[data-theme="dark"] .astro .halo { opacity: 1; }
-:root[data-theme="dark"] .astro .shade { opacity: .55; }
-.astro-ringed { top: 11vh; right: 2.5vw; width: clamp(120px, 12vw, 210px); --dur: 22s; }
-.astro-ringed svg { animation: astro-tilt 30s ease-in-out infinite; }
-.astro-moon { top: 7vh; left: 2.5vw; width: clamp(76px, 7.5vw, 128px); --dur: 26s; --del: -8s; }
-.astro-blue { bottom: 12vh; left: 4vw; width: clamp(96px, 9vw, 160px); --dur: 19s; --del: -4s; }
-.astro-red { bottom: 26vh; right: 6vw; width: clamp(34px, 3.2vw, 56px); --dur: 15s; --del: -11s; }
+.astro img { display: block; width: 100%; height: auto; user-select: none; }
+.astro { filter: drop-shadow(0 10px 12px rgba(90, 60, 20, .25)); opacity: .95; }
+:root[data-theme="dark"] .astro { filter: drop-shadow(0 0 16px rgba(160, 180, 255, .18)); opacity: 1; }
+.astro-saturn { top: 11vh; right: 2vw; width: clamp(140px, 13vw, 230px); --dur: 22s; }
+.astro-saturn img { animation: astro-tilt 30s ease-in-out infinite; }
+.astro-moon, .astro-sun { top: 6vh; left: 2.5vw; width: clamp(84px, 8vw, 140px); --dur: 26s; --del: -8s; }
+.astro-sun { width: clamp(92px, 8.6vw, 150px); }
+.astro-moon { display: none; }
+:root[data-theme="dark"] .astro-moon { display: block; filter: drop-shadow(0 0 22px rgba(255, 238, 190, .45)); }
+:root[data-theme="dark"] .astro-sun { display: none; }
+:root:not([data-theme="dark"]) .astro-sun { filter: drop-shadow(0 0 26px rgba(255, 150, 40, .45)); }
+.astro-earth { bottom: 11vh; left: 3.5vw; width: clamp(96px, 9vw, 160px); --dur: 19s; --del: -4s; }
+.astro-jupiter { top: 33vh; left: 9vw; width: clamp(52px, 5vw, 92px); --dur: 24s; --del: -14s; }
+.astro-neptune { top: 37vh; right: 9vw; width: clamp(40px, 3.6vw, 66px); --dur: 17s; --del: -6s; }
+.astro-mars { bottom: 24vh; right: 5vw; width: clamp(40px, 3.8vw, 70px); --dur: 15s; --del: -11s; }
 @keyframes astro-float { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(6px, -12px); } 66% { transform: translate(-5px, 8px); } }
 @keyframes astro-tilt { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
-@media (max-width: 1100px) { .astro-blue, .astro-red { display: none; } .astro { opacity: .55; } }
-@media (max-width: 700px) { .astro-ringed { width: 96px; top: auto; bottom: 6vh; right: -18px; } .astro-moon { width: 64px; } }
+@media (max-width: 1100px) { .astro-earth, .astro-mars, .astro-jupiter, .astro-neptune { display: none; } .astro { opacity: .6; } }
+@media (max-width: 700px) { .astro-saturn { width: 110px; top: auto; bottom: 6vh; right: -22px; } .astro-moon, .astro-sun { width: 64px; } }
 
 /* ---------- Application installable ---------- */
 .install-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; border: 1.5px solid #dcb866; border-radius: 14px; background: linear-gradient(180deg, var(--surface), var(--sel)); color: var(--ink); box-shadow: 0 4px 0 -1px #dcb866; transition: transform .15s; }

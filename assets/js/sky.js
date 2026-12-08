@@ -2,7 +2,7 @@
  * Ciel animé en arrière-plan : étoiles scintillantes, constellations, comètes et planètes dessinées.
  * - Mode sombre : nuit étoilée lumineuse, comètes blanches, halo autour des astres.
  * - Mode clair : « ciel de papier » : étincelles à l'encre, comètes dorées, astres illustrés.
- * Étoiles et comètes sur un <canvas> (fluide), planètes en SVG (net à toutes les tailles).
+ * Étoiles et comètes sur un <canvas> (fluide) ; astres = photos NASA réelles stylisées en cartoon.
  * Rien n'est animé si l'utilisateur a demandé moins d'animations ; pause quand l'onglet est caché.
  */
 (function () {
@@ -11,79 +11,23 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dark = () => document.documentElement.getAttribute('data-theme') === 'dark';
 
-  /* ---------------- Planètes (SVG) ---------------- */
-  const PLANETS = {
-    ringed: `<svg viewBox="0 0 220 150" aria-hidden="true">
-      <defs>
-        <radialGradient id="pg-r" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe7a3"/><stop offset=".55" stop-color="#e8b54a"/><stop offset="1" stop-color="#a8761e"/></radialGradient>
-        <radialGradient id="pg-rs" cx="30%" cy="25%" r="85%"><stop offset=".55" stop-color="#17154a" stop-opacity="0"/><stop offset="1" stop-color="#17154a" stop-opacity=".45"/></radialGradient>
-        <clipPath id="pc-r"><circle cx="110" cy="75" r="46"/></clipPath>
-      </defs>
-      <g transform="rotate(-16 110 75)">
-        <path class="ring" d="M14 75a96 24 0 0 1 192 0" fill="none" stroke-width="7" stroke-linecap="round" opacity=".55"/>
-        <path class="ring2" d="M24 75a86 19 0 0 1 172 0" fill="none" stroke-width="2.2" opacity=".7"/>
-      </g>
-      <circle cx="110" cy="75" r="46" fill="url(#pg-r)"/>
-      <g clip-path="url(#pc-r)" fill="none" stroke="#a8761e" stroke-linecap="round">
-        <path d="M58 58c18 6 34-4 52 2s34 6 54-2" stroke-width="5" opacity=".35"/>
-        <path d="M60 78c20 5 36-3 54 1s32 5 52-1" stroke-width="7" stroke="#1f1c5c" opacity=".22"/>
-        <path d="M62 97c16 4 32-2 48 1s30 3 50-2" stroke-width="4" opacity=".4"/>
-        <ellipse cx="128" cy="86" rx="9" ry="4.5" fill="#c9862a" stroke="none" opacity=".55"/>
-      </g>
-      <circle cx="110" cy="75" r="46" fill="url(#pg-rs)"/>
-      <path d="M86 48a34 34 0 0 1 22-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
-      <g transform="rotate(-16 110 75)">
-        <path class="ring" d="M206 75a96 24 0 0 1-192 0" fill="none" stroke-width="7" stroke-linecap="round"/>
-        <path class="ring2" d="M196 75a86 19 0 0 1-172 0" fill="none" stroke-width="2.2"/>
-      </g>
-    </svg>`,
-    moon: `<svg viewBox="0 0 130 130" aria-hidden="true">
-      <defs>
-        <radialGradient id="pg-m" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#f0e2c4"/><stop offset="1" stop-color="#cdb486"/></radialGradient>
-        <radialGradient id="pg-mh" cx="50%" cy="50%" r="50%"><stop offset=".62" stop-color="#ffeec2" stop-opacity=".55"/><stop offset="1" stop-color="#ffeec2" stop-opacity="0"/></radialGradient>
-        <mask id="pm-m"><rect width="130" height="130" fill="#fff"/><circle cx="88" cy="50" r="44" fill="#000"/></mask>
-        <clipPath id="pc-m"><circle cx="65" cy="65" r="44"/></clipPath>
-      </defs>
-      <circle class="halo" cx="65" cy="65" r="64" fill="url(#pg-mh)"/>
-      <circle cx="65" cy="65" r="44" fill="url(#pg-m)"/>
-      <g clip-path="url(#pc-m)" fill="#b89a66">
-        <circle cx="48" cy="52" r="8" opacity=".45"/><circle cx="46" cy="50" r="8" fill="#fffaf0" opacity=".5"/><circle cx="48" cy="52" r="6" opacity=".35"/>
-        <circle cx="70" cy="84" r="11" opacity=".35"/><circle cx="68" cy="82" r="9" fill="#fffaf0" opacity=".35"/>
-        <circle cx="40" cy="80" r="4.5" opacity=".45"/><circle cx="78" cy="40" r="3.5" opacity=".4"/><circle cx="90" cy="70" r="5" opacity=".3"/>
-        <circle cx="58" cy="104" r="3" opacity=".4"/>
-      </g>
-      <circle class="shade" cx="65" cy="65" r="44" fill="#17154a" mask="url(#pm-m)" opacity="0"/>
-      <circle cx="65" cy="65" r="44" fill="none" stroke="#a8875a" stroke-width="1.2" opacity=".5"/>
-    </svg>`,
-    blue: `<svg viewBox="0 0 160 120" aria-hidden="true">
-      <defs>
-        <radialGradient id="pg-b" cx="35%" cy="30%" r="78%"><stop offset="0" stop-color="#9fd1ff"/><stop offset=".5" stop-color="#4a6fd8"/><stop offset="1" stop-color="#1f1c5c"/></radialGradient>
-        <clipPath id="pc-b"><circle cx="80" cy="60" r="30"/></clipPath>
-        <clipPath id="pc-bf"><rect x="0" y="60" width="160" height="60"/></clipPath>
-      </defs>
-      <ellipse cx="80" cy="60" rx="62" ry="21" class="orbit" fill="none" stroke-width="1.2" stroke-dasharray="2 5"/>
-      <circle r="5.5" class="sat"><animateMotion dur="14s" repeatCount="indefinite" path="M142 60A62 21 0 1 1 18 60A62 21 0 1 1 142 60"/></circle>
-      <circle cx="80" cy="60" r="30" fill="url(#pg-b)"/>
-      <g clip-path="url(#pc-b)" fill="#7cc0a0" opacity=".55">
-        <path d="M58 48c6-6 16-4 18 2s-4 10-10 12-12 2-12-4 2-6 4-10Z"/>
-        <path d="M84 64c8-2 16 2 18 8s-6 12-14 10-12-6-10-12 2-5 6-6Z"/>
-      </g>
-      <path d="M64 40a22 22 0 0 1 14-6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
-      <g clip-path="url(#pc-bf)"><ellipse cx="80" cy="60" rx="62" ry="21" class="orbit" fill="none" stroke-width="1.2" stroke-dasharray="2 5"/><circle r="5.5" class="sat"><animateMotion dur="14s" repeatCount="indefinite" path="M142 60A62 21 0 1 1 18 60A62 21 0 1 1 142 60"/></circle></g>
-    </svg>`,
-    red: `<svg viewBox="0 0 60 60" aria-hidden="true">
-      <defs><radialGradient id="pg-d" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffb08a"/><stop offset=".6" stop-color="#d4593e"/><stop offset="1" stop-color="#7a2a22"/></radialGradient></defs>
-      <circle cx="30" cy="30" r="20" fill="url(#pg-d)"/>
-      <circle cx="24" cy="34" r="4" fill="#7a2a22" opacity=".35"/><circle cx="36" cy="24" r="2.5" fill="#7a2a22" opacity=".35"/>
-      <path d="M18 22a14 14 0 0 1 8-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>
-    </svg>`
-  };
+  /* ---------------- Astres : vraies photos NASA mises en style cartoon ---------------- */
+  // (assets/img/astro, générées par tools/astro-cartoon.py ; crédits dans assets/img/CREDITS.md)
+  const ASTROS = [
+    { k: 'saturn', alt: 'Saturne' },
+    { k: 'moon', alt: 'Lune' },        // visible en mode sombre
+    { k: 'sun', alt: 'Soleil' },       // visible en mode clair, à la place de la Lune
+    { k: 'earth', alt: 'Terre' },
+    { k: 'jupiter', alt: 'Jupiter' },
+    { k: 'neptune', alt: 'Neptune' },
+    { k: 'mars', alt: 'Mars' }
+  ];
   const canvas = document.createElement('canvas');
   root.appendChild(canvas);
-  Object.keys(PLANETS).forEach(k => {
+  ASTROS.forEach(a => {
     const d = document.createElement('div');
-    d.className = 'astro astro-' + k;
-    d.innerHTML = PLANETS[k];
+    d.className = 'astro astro-' + a.k;
+    d.innerHTML = `<img src="assets/img/astro/${a.k}.png" alt="" decoding="async" draggable="false">`;
     root.appendChild(d);
   });
 
